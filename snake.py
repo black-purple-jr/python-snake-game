@@ -38,6 +38,9 @@ class Food:
 
 
 def next_turn(snake, food):
+    if paused:
+        return
+
     x, y = snake.coordinates[0]
     if direction == "up":
         y -= SPACE_SIZE
@@ -66,9 +69,29 @@ def next_turn(snake, food):
         del snake.squares[-1]
 
     if check_collisions(snake):
-        game_over
+        game_over()
     else:
         window.after(SPEED, next_turn, snake, food)
+
+
+def toggle_pause(event=None):
+    global paused
+    if game_over_state:
+        return
+    if paused:
+        paused = False
+        canvas.delete("pause_text")
+        next_turn(snake, food)
+    else:
+        paused = True
+        canvas.create_text(
+            canvas.winfo_width() / 2,
+            canvas.winfo_height() / 2,
+            font=("Consolas", 50),
+            text="PAUSED",
+            fill="#aaaaaa",
+            tag="pause_text",
+        )
 
 
 def change_direction(new_direction):
@@ -95,23 +118,29 @@ def check_collisions(snake):
     x, y = snake.coordinates[0]
 
     if x < 0 or x >= GAME_WIDTH:
-        game_over()
         return True
 
     elif y < 0 or y >= GAME_HEIGHT:
-        game_over()
         return True
 
     for body_part in snake.coordinates[1:]:
         if x == body_part[0] and y == body_part[1]:
-            game_over()
             return True
     return False
 
 
 def game_over():
+    global game_over_state
+    game_over_state = True
     canvas.delete(ALL)
-    canvas.create_text(canvas.winfo_width() / 2, (canvas.winfo_height() / 2) - 40 , font=("Consolas", 60),text="GAME OVER", fill="#DB4242", tag="gameover")
+    canvas.create_text(
+        canvas.winfo_width() / 2,
+        (canvas.winfo_height() / 2) - 40,
+        font=("Consolas", 60),
+        text="GAME OVER",
+        fill="#DB4242",
+        tag="gameover",
+    )
     replay_btn = Button(
         window,
         text="Restart",
@@ -129,9 +158,11 @@ def game_over():
 
 
 def restart():
-    global snake, food, score, direction
+    global snake, food, score, direction, paused, game_over_state
     score = 0
     direction = "down"
+    paused = False
+    game_over_state = False
     label.config(text="Score : {}".format(score))
     canvas.delete(ALL)
     snake = Snake()
@@ -145,6 +176,9 @@ window.resizable(False, False)
 
 score = 0
 direction = "down"
+paused = False
+game_over_state = False
+
 label = Label(window, text="Score : {}".format(score), font=("monospace", 35))
 label.pack()
 
@@ -156,10 +190,20 @@ x = (window.winfo_screenwidth() // 2) - (window.winfo_width() // 2)
 y = (window.winfo_screenheight() // 2) - (window.winfo_height() // 2)
 window.geometry(f"+{x}+{y}")
 
+
+def on_any_key(event):
+    if game_over_state:
+        restart()
+    elif paused:
+        toggle_pause()
+
+
 window.bind("<Left>", lambda event: change_direction("left"))
 window.bind("<Right>", lambda event: change_direction("right"))
 window.bind("<Up>", lambda event: change_direction("up"))
 window.bind("<Down>", lambda event: change_direction("down"))
+window.bind("p", toggle_pause)
+window.bind("<KeyPress>", on_any_key)
 
 snake = Snake()
 food = Food()
