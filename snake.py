@@ -3,7 +3,7 @@ import random
 
 GAME_WIDTH = 1000
 GAME_HEIGHT = 600
-SPEED = 80
+SPEED = 100
 SPACE_SIZE = 25
 FOOD_COLOR = "#dddddd"
 SNAKE_COLOR = "#6759e0"
@@ -146,7 +146,7 @@ def game_over():
         text="Restart",
         font=("Consolas", 20),
         bg="#5d4fe0",
-        fg="white",
+        fg="black",
         bd=0,
         padx=20,
         pady=10,
