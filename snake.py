@@ -4,6 +4,8 @@ import random
 GAME_WIDTH = 1000
 GAME_HEIGHT = 600
 SPEED = 100
+SPEED_INCREMENT = 10
+MIN_SPEED = 40
 SPACE_SIZE = 25
 FOOD_COLOR = "#dddddd"
 SNAKE_COLOR = "#6759e0"
@@ -71,7 +73,8 @@ def next_turn(snake, food):
     if check_collisions(snake):
         game_over()
     else:
-        window.after(SPEED, next_turn, snake, food)
+        current_speed = max(MIN_SPEED, SPEED - (score // 100) * SPEED_INCREMENT)
+        window.after(current_speed, next_turn, snake, food)
 
 
 def toggle_pause(event=None):
